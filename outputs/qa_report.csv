@@ -1,0 +1,16 @@
+"table_name","check_name","issue_count"
+"bus_stop","duplicate_location",0
+"bus_stop","duplicate_stop_number",0
+"bus_stop","invalid_geometry",0
+"bus_stop","missing_geometry",0
+"bus_stop","missing_stop_number",0
+"bus_stop","outside_singapore_land",4
+"planning_area","invalid_geometry",5
+"planning_area","missing_geometry",0
+"station_exit","duplicate_location",0
+"station_exit","duplicate_name_and_code",17
+"station_exit","invalid_geometry",0
+"station_exit","missing_exit_code",0
+"station_exit","missing_geometry",0
+"station_exit","missing_station_name",0
+"station_exit","outside_singapore_land",0
