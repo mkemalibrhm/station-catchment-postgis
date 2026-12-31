@@ -74,3 +74,44 @@ WHERE EXISTS (
 ALTER TABLE clean.bus_stop ADD PRIMARY KEY (raw_id);
 CREATE INDEX bus_stop_geom_gix ON clean.bus_stop USING GIST (geom);
 ANALYZE clean.bus_stop;
+
+-- Station exits: remove exits recorded twice
+-- An exit is removed when another exit with the same station name and exit code,
+-- and a lower raw_id, lies within 50 m. See docs/decisions.md.
+INSERT INTO clean.cleaning_log (table_name, raw_id, action, reason)
+SELECT 'station_exit',
+       e.raw_id,
+       'removed',
+       'same station name and exit code as a lower raw_id within 50 m'
+FROM staging.station_exit AS e
+WHERE EXISTS (
+    SELECT 1
+    FROM staging.station_exit AS o
+    WHERE o.station_name = e.station_name
+      AND o.exit_code    = e.exit_code
+      AND o.raw_id < e.raw_id
+      AND ST_DWithin(o.geom, e.geom, 50)
+);
+
+DROP TABLE IF EXISTS clean.station_exit;
+
+CREATE TABLE clean.station_exit AS
+SELECT
+    e.raw_id,
+    e.station_name,
+    e.exit_code,
+    e.geom_4326,
+    e.geom
+FROM staging.station_exit AS e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM staging.station_exit AS o
+    WHERE o.station_name = e.station_name
+      AND o.exit_code    = e.exit_code
+      AND o.raw_id < e.raw_id
+      AND ST_DWithin(o.geom, e.geom, 50)
+);
+
+ALTER TABLE clean.station_exit ADD PRIMARY KEY (raw_id);
+CREATE INDEX station_exit_geom_gix ON clean.station_exit USING GIST (geom);
+ANALYZE clean.station_exit;
